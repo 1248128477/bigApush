@@ -12,3 +12,9 @@ Pillow>=10.0.0
 fastdtw>=0.3.4
 beautifulsoup4>=4.12.0
 lxml>=4.9.0
+# ===== 增强功能新增依赖 =====
+tushare>=1.4.0          # 交易日历（失败自动回退 akshare）
+hmmlearn>=0.3.0         # HMM 市场状态识别
+vectorbt>=0.26.0        # 向量化回测引擎（可选，导入失败自动降级）
+gunicorn>=21.0.0        # 生产环境 WSGI 服务器
+gevent>=24.0.0          # gunicorn async worker（SocketIO 需要）

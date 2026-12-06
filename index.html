@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>缅A每日推送 · 量化选股看板</title>
+<style>
+:root{--up:#e74c3c;--down:#10b981;--primary:#6366f1;--bg:#f1f5f9;--card:#fff;--text:#1e293b;--muted:#64748b;--border:#e2e8f0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:1200px;margin:0 auto;padding:20px}
+header{background:linear-gradient(135deg,#4f46e5,#ec4899);color:#fff;border-radius:16px;padding:28px 32px;margin-bottom:24px;box-shadow:0 8px 24px rgba(79,70,229,.25)}
+header h1{font-size:28px;margin-bottom:6px}
+header .sub{opacity:.9;font-size:14px}
+header .meta{margin-top:14px;font-size:12px;opacity:.8}
+.section{background:var(--card);border-radius:14px;padding:22px 24px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.section h2{font-size:18px;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--primary);color:#4338ca}
+.index-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.index-card{border-radius:12px;padding:16px;border:1px solid var(--border);background:#fafafa}
+.index-card.up{background:#fef2f2;border-color:#fecaca}
+.index-card.down{background:#f0fdf4;border-color:#bbf7d0}
+.index-name{font-size:13px;color:var(--muted)}
+.index-price{font-size:22px;font-weight:700;margin:4px 0}
+.index-pct{font-size:14px;font-weight:600}
+.index-card.up .index-pct{color:var(--up)}
+.index-card.down .index-pct{color:var(--down)}
+.index-card.flat .index-pct{color:var(--muted)}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:8px}
+.stat-box{background:#f8fafc;border-radius:10px;padding:14px;text-align:center}
+.stat-box .n{font-size:26px;font-weight:700;color:var(--primary)}
+.stat-box .l{font-size:12px;color:var(--muted)}
+.table-wrap{overflow-x:auto}
+.data-table{width:100%;border-collapse:collapse;font-size:14px}
+.data-table th{background:#f1f5f9;padding:10px;text-align:left;font-size:12px;color:var(--muted)}
+.data-table td{padding:9px 10px;border-bottom:1px solid #f1f5f9}
+.data-table tr:hover{background:#f8fafc}
+.code{font-family:monospace;color:var(--muted)}
+.price{color:var(--up);font-weight:600}
+.strategy-tag{display:inline-block;background:#eef2ff;color:#4338ca;padding:2px 8px;border-radius:5px;font-size:12px}
+.up{color:var(--up);font-weight:600}
+.down{color:var(--down);font-weight:600}
+.temp-box{display:flex;align-items:center;gap:24px;background:linear-gradient(135deg,#fff7ed,#fef2f2);border-radius:12px;padding:18px 24px}
+.temp-value{font-size:52px;font-weight:800;color:var(--up);line-height:1}
+.temp-unit{font-size:24px}
+.temp-meta{font-size:14px;line-height:1.8}
+.temp-action{color:var(--muted);font-size:13px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.line{font-size:13px;padding:2px 0;white-space:pre-wrap}
+hr{border:none;border-top:1px dashed var(--border);margin:8px 0}
+.health-item{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+.hname{flex:1}
+.hlatency{color:var(--muted);font-size:12px}
+.news-item{padding:10px 0;border-bottom:1px solid #f1f5f9}
+.news-title{font-size:14px;font-weight:600}
+.news-intro{font-size:12px;color:var(--muted);margin-top:4px}
+.sector-text{font-size:13px;white-space:pre-wrap;line-height:1.8}
+.empty{color:var(--muted);font-size:13px;padding:16px 0;text-align:center}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:768px){.wrap{padding:12px}header h1{font-size:22px}.grid-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <h1>📈 缅A每日推送 · 量化选股看板</h1>
+        <div class="sub">15种策略选股 · 大盘复盘 · 五维评分 · 市场温度 · 推送记录</div>
+        <div class="meta">数据日期：2026-12-04 ｜ 生成时间：2026-12-04 22:38:58（北京时间）</div>
+    </header>
+
+    <div class="section">
+        <h2>📊 今日大盘复盘</h2>
+        <div class="index-grid">
+        <div class="index-card down">
+            <div class="index-name">上证指数</div>
+            <div class="index-price">3618.69</div>
+            <div class="index-pct">▼ -1.24%</div>
+        </div>
+        <div class="index-card down">
+            <div class="index-name">深证成指</div>
+            <div class="index-price">10701.06</div>
+            <div class="index-pct">▼ -3.03%</div>
+        </div>
+        <div class="index-card down">
+            <div class="index-name">创业板指</div>
+            <div class="index-price">2354.09</div>
+            <div class="index-pct">▼ -4.48%</div>
+        </div>
+        <div class="index-card down">
+            <div class="index-name">科创50</div>
+            <div class="index-price">1361.08</div>
+            <div class="index-pct">▼ -1.60%</div>
+        </div></div>
+    </div>
+
+    <div class="section">
+        <h2>🎯 今日选股结果 <span style="font-size:14px;color:var(--muted)">共 0 只</span></h2>
+        <p class="empty">当日暂无选股结果（非交易日或数据生成中）</p>
+    </div>
+
+    <div class="section">
+        <h2>🌡️ 市场温度与增强分析</h2>
+        <p class="empty">暂无市场温度数据</p>
+        <div class="grid-2" style="margin-top:18px">
+            <div>
+                <h3 style="font-size:14px;color:var(--muted);margin-bottom:8px">策略近30天胜率</h3>
+                <p class="empty">暂无数据</p>
+            </div>
+            <div>
+                <h3 style="font-size:14px;color:var(--muted);margin-bottom:8px">昨日选股表现</h3>
+                <p class="empty">暂无数据</p>
+            </div>
+        </div>
+        <div style="margin-top:18px">
+            <h3 style="font-size:14px;color:var(--muted);margin-bottom:8px">数据源健康</h3>
+            <div class="health-item">
+            <span>🟢</span><span class="hname">腾讯行情</span>
+            <span class="hlatency">121ms</span>
+        </div><div class="health-item">
+            <span>🟢</span><span class="hname">新浪财经</span>
+            <span class="hlatency">122ms</span>
+        </div><div class="health-item">
+            <span>🔴</span><span class="hname">东方财富</span>
+            <span class="hlatency">143ms</span>
+        </div><div class="health-item">
+            <span>🟢</span><span class="hname">新浪快讯</span>
+            <span class="hlatency">166ms</span>
+        </div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="section">
+            <h2>📈 板块分析</h2>
+            <div class="sector-text">📊 行业板块
+  🔴 领涨: 酿酒行业(+1.45%) | 开发区(+0.69%) | 陶瓷行业(+0.08%) | 家电行业(-0.01%) | 公路桥梁(-0.01%)
+  🟢 领跌: 化工行业(-0.69%) | 玻璃行业(-0.77%) | 电子器件(-0.85%) | 有色金属(-0.85%) | 次新股(-3.84%)
+
+💰 板块资金流向
+  净流入: 国产软件(+42.16亿) | 白酒概念(+26.29亿) | 保险重仓(+22.08亿) | 奢侈品(+21.39亿) | 生物育种(+20.07亿)
+  净流出: 国防军工(-86.48亿) | 业绩预降(-82.93亿) | 锂电池(-77.69亿) | 融资融券(-77.07亿) | 专精特新(-74.69亿)
+</div>
+        </div>
+        <div class="section">
+            <h2>📰 财经要闻</h2>
+            <div class="news-item">
+        <div class="news-title">开盘：英伟达下挫，OpenAI增长疲软，纳指跌1.47%</div>
+        <div class="news-intro"> 受英伟达股价拖累，纳指跌1.47%。由于市场担忧 OpenAI 的增长前景，交易资金撤离核心科技股，同时市场也对 11 月远低于预期的非农就业报告作出反应。</div>
+    </div><div class="news-item">
+        <div class="news-title">“红色警报”：比特币崩盘加剧，Coinbase首席执行官发出警示</div>
+        <div class="news-intro">比特币的暴跌行情已然全面爆发，且跌势不止。 受安全问题引发的抛售潮进一步加剧，比特币周五跌幅超 4%，交易价格约 5 万美元。这一加密货币过去一个月累计下跌约 25%...</div>
+    </div><div class="news-item">
+        <div class="news-title">机构：美国党派针对人工智能议题的分歧进一步扩大</div>
+        <div class="news-intro"> Axios与CivicScience联合发布的最新人工智能情绪指数显示：在美国选民整体对这项技术疑虑加深的一个月里，共和党群体对人工智能的乐观情绪反而有所上升。</div>
+    </div><div class="news-item">
+        <div class="news-title">603501官宣大额收购后，上交所火速问询</div>
+        <div class="news-intro"> 在豪威集团（603501）官宣拟以84.29亿元现金方式收购镭芯光电（以下简称“标的公司）约8.29亿股股份后，监管火速下发问询函。</div>
+    </div><div class="news-item">
+        <div class="news-title">马斯克预言货币或将消亡，你或许仅有十年时间做好准备</div>
+        <div class="news-intro">就在比特币因安全问题遭遇重挫之际，亿万富豪埃隆・马斯克又对货币的未来提出了质疑。 马斯克认为，最终，我们距离回归物物交换的交易模式或许只剩十年。</div>
+    </div><div class="news-item">
+        <div class="news-title">11月就业报告表现疲软，但料难以阻止美联储下周加息</div>
+        <div class="news-intro">11 月就业市场数据表现平淡，就业岗位意外出现缩减，而失业率却有所下降。不过，该数据不太可能阻止美联储于下周加息。 美国劳工统计局公布，上月美国就业岗位出现减少...</div>
+    </div><div class="news-item">
+        <div class="news-title">美国11月非农意外减少6000 预示劳动力市场动能开始衰减</div>
+        <div class="news-intro">美国11月非农就业岗位意外减少6000个，显示企业在高利率与高通胀压力下或开始放缓招聘。 FactSet此前预测上月新增9万个岗位，实际与之相悖；11月失业率为4%，较10月的4...</div>
+    </div><div class="news-item">
+        <div class="news-title">就业市场骤然失速：11月非农岗位减少6000个，失业率4%</div>
+        <div class="news-intro">核心要点 美国劳工统计局周五公布，经季节调整后，11 月非农就业人数意外减少 6000 人；市场一致预期为新增 86000 个岗位。 受劳动力总规模收缩影响，失业率回落至 4%。</div>
+    </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>📮 推送历史记录</h2>
+        <div class="stat-row">
+            <div class="stat-box"><div class="n">0</div><div class="l">总推送</div></div>
+            <div class="stat-box"><div class="n up">0</div><div class="l">成功</div></div>
+            <div class="stat-box"><div class="n down">0</div><div class="l">失败</div></div>
+            <div class="stat-box"><div class="n">0%</div><div class="l">成功率</div></div>
+        </div>
+        <div style="margin-top:16px">
+            <h3 style="font-size:14px;color:var(--muted);margin-bottom:8px">每日汇总（近30天）</h3>
+            <p class="empty">暂无推送记录</p>
+        </div>
+    </div>
+
+    <footer>
+        本页面由 GitHub Actions 每日自动生成 · 数据仅供学习研究，不构成投资建议<br>
+        股市有风险，投资需谨慎 · © 缅A每日推送
+    </footer>
+</div>
+</body>
+</html>

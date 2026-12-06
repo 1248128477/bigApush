@@ -16,6 +16,7 @@ import platform
 import logging
 from pathlib import Path
 from datetime import datetime, time as dt_time
+from utils.beijing_time import beijing_now, beijing_today, beijing_date_str, beijing_time_str
 import time
 
 # 配置日志
@@ -102,8 +103,8 @@ class QuantSystem:
         from datetime import datetime
         import pandas as pd
 
-        today = datetime.now().date()
-        current_time = datetime.now().time()
+        today = beijing_today()
+        current_time = beijing_now().replace(tzinfo=None).time()
         market_close_time = datetime.strptime("15:00", "%H:%M").time()
 
         # 3点前：不更新，使用旧数据
@@ -708,7 +709,7 @@ B1完美图形匹配:
             # 检查今天是否为交易日
             from utils.trade_date_utils import is_trading_day
             from datetime import datetime
-            today_str = datetime.now().strftime('%Y-%m-%d')
+            today_str = beijing_date_str()
             if not is_trading_day(today_str):
                 print(f"今天 {today_str} 不是交易日，跳过选股")
                 sys.exit(0)
@@ -750,7 +751,7 @@ B1完美图形匹配:
                 except Exception:
                     pass
 
-                lines = [f"📊 缅A每日推送 ({datetime.now().strftime('%Y-%m-%d %H:%M:%S')})", ""]
+                lines = [f"📊 缅A每日推送 ({beijing_time_str()})", ""]
                 total = 0
                 all_stocks = []
                 if isinstance(result, dict):
@@ -777,7 +778,7 @@ B1完美图形匹配:
                         from datetime import date as _date
                         _srm = SelectionRecordManager()
                         _today_codes = {s['code'] for s in all_stocks}
-                        _today_str = datetime.now().strftime('%Y-%m-%d')
+                        _today_str = beijing_date_str()
 
                         _prev_result = _srm.get_selection_history(
                             filters={'end_date': _today_str}, page=1, limit=5000
@@ -861,7 +862,7 @@ B1完美图形匹配:
                             pass
                     if _idx_lines:
                         lines.append("━━━━━━━━━━━━━━━━━━━━")
-                        lines.append(f"📈 今日大盘复盘 ({datetime.now().strftime('%Y-%m-%d %H:%M:%S')})")
+                        lines.append(f"📈 今日大盘复盘 ({beijing_time_str()})")
                         lines.append("")
                         lines.extend(_idx_lines)
                         lines.append("")
@@ -903,8 +904,70 @@ B1完美图形匹配:
                 except Exception as _idx_err:
                     print(f"  ⚠️ 获取大盘数据失败: {_idx_err}")
 
+                # ─── 保存选股结果到数据库（供网页看板使用）───
+                if total > 0 and isinstance(result, dict):
+                    try:
+                        from utils.selection_record_manager import SelectionRecordManager
+                        _srm2 = SelectionRecordManager()
+                        # 构建 signals：code/name/strategies/close
+                        _signals = []
+                        for _strat, _sigs in result.items():
+                            if not _sigs:
+                                continue
+                            for _s in _sigs:
+                                _code = _s.get('code', '')
+                                _sig_list = _s.get('signals', [])
+                                _close = _sig_list[0].get('close') if _sig_list else None
+                                _signals.append({
+                                    'code': _code,
+                                    'name': _s.get('name', ''),
+                                    'strategies': [_strat],
+                                    'close': _close,
+                                    'price': _close,
+                                })
+                        _save_res = _srm2.save_selection_result(
+                            strategy_names=list(result.keys()),
+                            signals=_signals,
+                            selection_time=beijing_now(),
+                            end_date=beijing_date_str(),
+                        )
+                        print(f"  ✓ 选股结果已保存: {_save_res}")
+                    except Exception as _se:
+                        print(f"  ⚠️ 保存选股结果失败: {_se}")
+
+                # ─── 增强推送：底层能力全部接入 ───
+                try:
+                    from utils.push_enhancer import build_enhanced_sections
+                    _enhanced = build_enhanced_sections(all_stocks, beijing_date_str())
+                    if _enhanced:
+                        lines.extend(_enhanced)
+                        print(f"  ✓ 增强推送模块已接入 {len(_enhanced)} 行")
+                except Exception as _e:
+                    print(f"  ⚠️ 增强推送模块降级: {_e}")
+
+                # 股票数量插到标题之后（必须在发送前）
                 lines.insert(1, f"共 {total} 只股票入选")
-                notifier.send_text("\n".join(lines))
+
+                # ─── 推送幂等记录 ───
+                _push_ok = False
+                try:
+                    from utils.push_record_manager import get_push_record_manager
+                    _prm = get_push_record_manager()
+                    if _prm.should_push('selection', beijing_date_str()):
+                        _push_ok = notifier.send_text("\n".join(lines))
+                        _prm.record_push(
+                            push_type='selection',
+                            push_date=beijing_date_str(),
+                            title=f"收盘选股 {beijing_date_str()}",
+                            stock_count=total,
+                            status='success' if _push_ok else 'failed',
+                            content_summary=f"共{total}只 | 策略{len(result) if isinstance(result, dict) else 1}个",
+                        )
+                    else:
+                        print("  ⏭ 今日已推送过，跳过（幂等保护）")
+                except Exception as _e:
+                    print(f"  ⚠️ 推送记录失败: {_e}")
+                    _push_ok = notifier.send_text("\n".join(lines))
     
     elif args.command == 'web':
         # 启动Web服务器
