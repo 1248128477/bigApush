@@ -1,0 +1,91 @@
+name: 每日生成并发布网页
+
+# ============================================================
+# GitHub Pages 自动发布工作流
+# - 每天收盘后运行选股 + 生成静态网页 + 提交到仓库
+# - GitHub Pages 自动发布，访问 https://<用户名>.github.io/<仓库名>/
+# - cron 按 UTC；'10 7' = 北京时间 15:10
+# ============================================================
+on:
+  schedule:
+    - cron: '10 7 * * 1-5'      # 北京时间 15:10（交易日收盘后）
+  workflow_dispatch:            # 允许手动触发测试
+
+# 允许工作流提交代码回仓库
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TZ: Asia/Shanghai
+      PYTHONIOENCODING: utf-8
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 准备配置文件
+        run: |
+          if [ ! -f "config/config.yaml" ]; then
+            cp config/config.yaml.template config/config.yaml
+            echo "已从模板生成 config.yaml"
+          fi
+
+      - name: 恢复数据库缓存
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: stock-db-${{ github.run_id }}
+          restore-keys: |
+            stock-db-
+
+      - name: 检查数据库
+        id: check-db
+        run: |
+          if [ -f "data/stock_selection.db" ]; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: 首次初始化数据
+        if: steps.check-db.outputs.exists == 'false'
+        run: python main.py init
+        timeout-minutes: 45
+
+      - name: 执行选股并推送飞书
+        env:
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+        run: python main.py run
+        timeout-minutes: 30
+
+      - name: 生成静态网页
+        env:
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+        run: python generate_page.py
+        timeout-minutes: 15
+
+      - name: 提交网页到仓库
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --staged --quiet; then
+            echo "页面无变化，跳过提交"
+          else
+            git commit -m "chore: 自动更新每日看板页面 $(date '+%Y-%m-%d %H:%M')"
+            git push
+            echo "✅ 页面已提交，GitHub Pages 将自动发布"
+          fi
