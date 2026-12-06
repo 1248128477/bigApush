@@ -58,9 +58,27 @@ def is_trading_day(date_str: str) -> bool:
                 logger.debug(f"Tushare 确认 {date_str} 不是交易日")
                 return False
         except Exception as e:
-            logger.debug(f"Tushare 交易日查询失败，使用周末判断: {e}")
+            logger.debug(f"Tushare 交易日查询失败，尝试 akshare: {e}")
+
+        # 第二级回退：akshare 交易日历（无需 token，含完整节假日）
+        try:
+            import akshare as ak
+            df = ak.tool_trade_date_hist_sina()
+            if df is not None and not df.empty:
+                dates = set()
+                for d in df['trade_date']:
+                    try:
+                        dates.add(str(d)[:10])
+                    except Exception:
+                        continue
+                normalized = date_str if '-' in date_str else f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:]}"
+                result = normalized in dates
+                logger.debug(f"akshare 确认 {date_str} {'是' if result else '不是'}交易日")
+                return result
+        except Exception as e:
+            logger.debug(f"akshare 交易日历查询失败，使用周末判断: {e}")
         
-        # 回退：排除周六(5)和周日(6)
+        # 第三级回退：排除周六(5)和周日(6)
         if '-' in date_str:
             date = datetime.strptime(date_str, '%Y-%m-%d')
         else:
